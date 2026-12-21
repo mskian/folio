@@ -27,7 +27,7 @@ export function useMeta(
       old?.remove();
       return;
     }
-    const url = new URL(path, origin);
+    const url = new URL(import.meta.env.BASE_URL + path.slice(1), origin);
     if (url.origin !== origin) {
       old?.remove();
       return;
