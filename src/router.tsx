@@ -93,6 +93,7 @@ const tags = createRoute({
   errorComponent: () => <Failure section="tag directory" />,
 });
 export const router = createRouter({
+  basepath: import.meta.env.BASE_URL,
   routeTree: root.addChildren([home, numbered, reader, tags]),
   scrollRestoration: true,
 });

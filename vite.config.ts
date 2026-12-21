@@ -10,8 +10,17 @@ import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 
 export default defineConfig(({ mode }) => {
   const entries = catalog();
-  const origin = parseOrigin(loadEnv(mode, process.cwd(), "SITE_URL").SITE_URL);
+  const pages = process.env.PAGES_URL ? new URL(process.env.PAGES_URL) : undefined;
+  if (pages && (pages.username || pages.password || pages.search || pages.hash ||
+      !/^\/(?:[a-zA-Z0-9._-]+\/?){0,1}$/.test(pages.pathname))) {
+    throw new Error("Invalid GitHub Pages address");
+  }
+  const base = pages ? pages.pathname.replace(/\/?$/, "/") : "/";
+  const origin = parseOrigin(
+    pages?.origin ?? loadEnv(mode, process.cwd(), "SITE_URL").SITE_URL,
+  );
   return {
+    base,
     define: {
       __NOTES__: JSON.stringify(entries),
       __ORIGIN__: JSON.stringify(origin),
@@ -41,7 +50,7 @@ export default defineConfig(({ mode }) => {
                 (path
                   ? origin
                     ? '<link rel="canonical" href="' +
-                      new URL(path, origin).href +
+                      new URL(base + path.slice(1), origin).href +
                       '" />'
                     : ""
                   : '<meta name="robots" content="noindex" />') + "</head>",
@@ -64,7 +73,7 @@ export default defineConfig(({ mode }) => {
               .replace("Folio · Notes", "Page not found · Folio")
               .replace(
                 '<div id="root"></div>',
-                '<div id="root"><h1>404 · Page not found</h1><a href="/">Back to home</a></div>',
+                `<div id="root"><h1>404 · Page not found</h1><a href="${base}">Back to home</a></div>`,
               ),
           );
           writeFileSync("dist/page/index.html", readFileSync("dist/404.html"));
