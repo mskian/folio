@@ -1,0 +1,20 @@
+---
+title: Docker Flush it
+tag: Linux
+date: 2026-12-21
+---
+
+Command to Clean up
+
+- all stopped containers
+- all networks not used by at least one container
+- all images without at least one container associated to them
+- all build cache
+
+
+```
+docker system prune --all
+```
+
+Be careful before using this command this may delete the important images and volumes
+

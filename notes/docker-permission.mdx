@@ -1,0 +1,12 @@
+---
+title: Docker Permission Denied
+tag: Linux
+date: 2026-12-21
+---
+
+In Docker, `sudo chown -R 1000:1000` is used to fix "Permission Denied" errors when sharing folders (bind mounts) between your host machine and a container.
+
+```
+sudo chown -R 1000:1000 /var/www/your-project
+```
+
