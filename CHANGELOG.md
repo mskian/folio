@@ -1,5 +1,36 @@
 # Folio changelog
 
+## React Hydration and Performance Improvements
+
+### Added
+
+- Implemented React hydration using hydrateRoot().
+- Added shared router configuration for static generation and browser rendering.
+- Added hydration validation and recoverable error handling.
+- Added retry support for initialization failures.
+
+### Improved
+
+- Reuse existing static HTML during initial page load.
+- Reduce unnecessary DOM reconstruction.
+- Improve initial rendering consistency and navigation smoothness.
+- Reduce potential layout shifts and visual flickering.
+- Preserve static SEO metadata and article content.
+- Maintain compatibility with GitHub Pages and Cloudflare Pages.
+
+### Changed
+
+- Replaced createRoot() with hydrateRoot() for matching static pages.
+- Generate complete React markup during the production build.
+- Retain client-side rendering as a fallback for incompatible page states.
+
+### Validation
+
+- All seven automated tests passed.
+- Verified DOM reuse in Chromium.
+- Verified GitHub Pages subpath compatibility.
+- No additional npm dependencies introduced.
+
 ### Search descriptions
 
 - Limited note descriptions to 160 whole words. The previous character limit could cut a word in half.

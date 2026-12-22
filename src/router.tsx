@@ -3,6 +3,7 @@ import type { MDXContent } from "mdx/types";
 import {
   lazyRouteComponent,
   createRootRoute,
+  createMemoryHistory,
   createRoute,
   createRouter,
   notFound,
@@ -75,6 +76,7 @@ const reader = createRoute({
     return { n, Body: module.default };
   },
   component: Reader,
+  wrapInSuspense: true,
   staleTime: Infinity,
   pendingMs: 120,
   pendingMinMs: 150,
@@ -101,21 +103,26 @@ const tagPage = createRoute({
   component: tags.options.component,
   errorComponent: tags.options.errorComponent,
 });
-export const router = createRouter({
-  basepath: import.meta.env.BASE_URL,
-  routeTree: root.addChildren([
-    home,
-    numbered,
-    reader,
-    tags,
-    tagPage,
-    topicRoute,
-  ]),
-  trailingSlash: "always",
-  scrollRestoration: !import.meta.env.SSR,
-});
+const routeTree = root.addChildren([
+  home,
+  numbered,
+  reader,
+  tags,
+  tagPage,
+  topicRoute,
+]);
+
+export function makeRouter(url?: string) {
+  return createRouter({
+    history: url ? createMemoryHistory({ initialEntries: [url] }) : undefined,
+    basepath: import.meta.env.BASE_URL,
+    routeTree,
+    trailingSlash: "always",
+    scrollRestoration: !import.meta.env.SSR,
+  });
+}
 declare module "@tanstack/react-router" {
   interface Register {
-    router: typeof router;
+    router: ReturnType<typeof makeRouter>;
   }
 }

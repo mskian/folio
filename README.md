@@ -4,6 +4,35 @@ Folio is a static notes site built with React, Vite and MDX. Publish technical n
 
 Each note has its own HTML page, title, description, canonical link and BlogPosting structured data. Readers can open an article before JavaScript loads. Folio loads each note’s interactive code separately.
 
+---
+
+## How Folio Works
+
+Implemented React hydration for Folio to reuse pre-rendered HTML, reduce unnecessary DOM reconstruction and improve visual consistency during initial page loads. Includes shared routing, hydration validation, error recovery and static SEO compatibility.
+
+```mermaid
+flowchart TD
+    A[MDX Notes] --> B[Content Validation]
+    B --> C[Vite Production Build]
+    C --> D[React Static Rendering]
+    C --> E[JavaScript Code Splitting]
+    D --> F[HTML and SEO Metadata]
+    F --> G[Static Hosting]
+    E --> G
+    G --> H[Browser Request]
+    H --> I[Display Static HTML]
+    I --> J[Load JavaScript]
+    J --> K{Hydration Compatible?}
+    K -->|Yes| L[React hydrateRoot]
+    K -->|No| M[Client Rendering Fallback]
+    L --> N[Reuse Existing DOM]
+    N --> O[Interactive Website]
+    M --> O
+    O --> P[Client Side Navigation]
+    P --> Q[Load Required Modules]
+```
+---
+
 [See the changelog](CHANGELOG.md)
 
 Visitors can browse six notes at a time or open **Tags** to find a topic. A number beside each tag shows how many notes it has. A tag with zero notes becomes a link when you add its first note.
