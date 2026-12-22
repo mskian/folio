@@ -6,10 +6,12 @@ import react from "@vitejs/plugin-react";
 import tailwind from "@tailwindcss/vite";
 import mdx from "@mdx-js/rollup";
 import frontmatter from "remark-frontmatter";
+import { splitCatalog } from "./build/split.ts";
 import { catalog } from "./build/catalog.ts";
 
-export default defineConfig(({ mode, isSsrBuild }) => {
+export default defineConfig(({ mode, isSsrBuild, command }) => {
   const entries = catalog();
+  const split = splitCatalog(entries);
   const pages = process.env.PAGES_URL
     ? new URL(process.env.PAGES_URL)
     : undefined;
@@ -57,12 +59,17 @@ export default defineConfig(({ mode, isSsrBuild }) => {
           },
         },
     define: {
-      __NOTES__: JSON.stringify(entries),
+      __NOTES__: JSON.stringify(
+        isSsrBuild || command === "serve" ? entries : [],
+      ),
+      __NOTE_FILES__: JSON.stringify(split.files),
+      __SUMMARY__: JSON.stringify(split.summary),
       __ORIGIN__: JSON.stringify(origin),
     },
     plugins: [
       servePages(base),
       mdx({ remarkPlugins: [frontmatter, anchors] }),
+      split.plugin,
       react(),
       !isSsrBuild && tailwind(),
       {

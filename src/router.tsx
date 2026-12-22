@@ -1,5 +1,4 @@
 import { LoaderCircle } from "lucide-react";
-import type { MDXContent } from "mdx/types";
 import {
   lazyRouteComponent,
   createRootRoute,
@@ -8,13 +7,16 @@ import {
   createRouter,
   notFound,
 } from "@tanstack/react-router";
-import { bySlug, validTag, topicKeys } from "./data/notes";
+import { loadListing, validTag, topicKeys } from "./data/notes";
 import { Frame } from "./components/Frame";
 import { PageError, Failure } from "./pages/Errors";
 import { Listing } from "./pages/Home";
 import { Reader } from "./pages/Reader";
 
-const bodies = import.meta.glob<{ default: MDXContent }>("../notes/*.mdx");
+const listOptions = {
+  staleTime: Infinity,
+  errorComponent: () => <Failure section="note list" />,
+};
 const root = createRootRoute({
   component: Frame,
   notFoundComponent: () => <PageError />,
@@ -33,9 +35,11 @@ const home = createRoute({
           ? String(s.page)
           : "invalid",
   }),
+  ...listOptions,
+  loaderDeps: ({ search }) => ({ tag: search.tag, page: search.page }),
+  loader: ({ deps }) => loadListing(deps.page ?? "1", deps.tag),
   component: function Index() {
-    const { tag, page } = home.useSearch();
-    return <Listing raw={page ?? "1"} tag={tag} />;
+    return <Listing data={home.useLoaderData()} />;
   },
 });
 const numbered = createRoute({
@@ -44,19 +48,24 @@ const numbered = createRoute({
   validateSearch: (s: Record<string, unknown>): { tag?: string } => ({
     tag: validTag(s.tag),
   }),
+  ...listOptions,
+  loaderDeps: ({ search }) => ({ tag: search.tag }),
+  loader: ({ params, deps }) => loadListing(params.number, deps.tag),
   component: function Numbered() {
-    const { number } = numbered.useParams();
-    const { tag } = numbered.useSearch();
-    return <Listing raw={number} tag={tag} />;
+    return <Listing data={numbered.useLoaderData()} />;
   },
 });
 const topicRoute = createRoute({
   getParentRoute: () => root,
   path: "/topic/$topic/$number",
+  ...listOptions,
+  loader: ({ params }) => {
+    const tag = topicKeys.get(params.topic);
+    if (!tag) throw notFound();
+    return loadListing(params.number, tag);
+  },
   component: function Topic() {
-    const { topic, number } = topicRoute.useParams();
-    const tag = topicKeys.get(topic);
-    return tag ? <Listing raw={number} tag={tag} /> : <PageError />;
+    return <Listing data={topicRoute.useLoaderData()} />;
   },
 });
 const reader = createRoute({
@@ -67,13 +76,10 @@ const reader = createRoute({
     tag: validTag(s.tag),
   }),
   loader: async ({ params }) => {
-    const n = bySlug.get(params.slug);
-    if (!n) throw notFound();
-    const load = bodies["../notes/" + n.file];
-    if (!load) throw notFound();
-    const module = await load();
-    if (typeof module.default !== "function") throw Error("Invalid note");
-    return { n, Body: module.default };
+    const { loadNote } = await import("./data/bodies");
+    const result = await loadNote(params.slug);
+    if (!result) throw notFound();
+    return result;
   },
   component: Reader,
   wrapInSuspense: true,

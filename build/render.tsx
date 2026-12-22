@@ -1,7 +1,6 @@
 import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import type { Manifest } from "vite";
-import { bySlug } from "../src/data/notes";
-import { pages, render } from "./pages";
+import { bySlug, pages, render } from "./pages";
 
 const template = readFileSync("dist/index.html", "utf8");
 const manifestPath = "dist/.vite/manifest.json";
@@ -20,7 +19,18 @@ function pageTemplate(path: string) {
   if (!key) return template;
   const chunk = manifest[key];
   if (!chunk) throw Error("Missing browser module for " + key);
-  const link = `<link rel="modulepreload" crossorigin href="${base}${encodeURI(chunk.file)}">`;
+  const files = [chunk.file];
+  if (note) {
+    const reader = manifest["src/data/bodies.ts"];
+    if (!reader) throw Error("Missing reader index");
+    files.unshift(reader.file);
+  }
+  const link = files
+    .map(
+      (file) =>
+        `<link rel="modulepreload" crossorigin href="${base}${encodeURI(file)}">`,
+    )
+    .join("");
   return template.replace("</head>", () => link + "</head>");
 }
 

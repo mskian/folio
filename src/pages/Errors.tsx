@@ -30,7 +30,7 @@ export function PageError({ pages }: { pages?: number }) {
 export function Failure({
   section = "note",
 }: {
-  section?: "note" | "tag directory";
+  section?: "note" | "tag directory" | "note list";
 }) {
   useMeta("Page unavailable · Folio", "Return to the notebook.");
   return (

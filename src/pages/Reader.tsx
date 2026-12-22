@@ -5,7 +5,7 @@ import { useMeta } from "../hooks/useMeta";
 import { iconFor } from "../data/tags";
 import { format } from "../lib/date";
 import { size } from "../lib/pagination";
-import { indexInTag, listLink } from "../data/notes";
+import { listLink } from "../data/notes";
 import { getRouteApi } from "@tanstack/react-router";
 const reader = getRouteApi("/notes/$slug");
 export function Reader() {
@@ -17,7 +17,7 @@ export function Reader() {
   );
   const { tag } = reader.useSearch();
   const filter = tag === n.tag.toLowerCase() ? tag : undefined;
-  const position = filter ? indexInTag(n.slug) : n.position;
+  const position = filter ? n.tagPosition : n.position;
   const page = Math.floor(position / size) + 1;
   const Icon = iconFor(n.tag);
   return (

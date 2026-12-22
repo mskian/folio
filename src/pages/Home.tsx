@@ -12,18 +12,28 @@ import { useMeta } from "../hooks/useMeta";
 import { iconFor } from "../data/tags";
 import { format } from "../lib/date";
 import { useState, useRef } from "react";
-import { size, pageCount } from "../lib/pagination";
-import { notes, groups, topics, listMeta, listLink } from "../data/notes";
+
+import {
+  total,
+  groups,
+  topics,
+  listMeta,
+  listLink,
+  type ListingData,
+} from "../data/notes";
 import { Count } from "../components/Count";
 import { PageError } from "./Errors";
-export function Listing({ raw, tag }: { raw: string; tag?: string }) {
-  const pages = pageCount((groups.get(tag ?? "") ?? notes).length);
-  const page = Number(raw);
-  if (!/^[1-9][0-9]*$/.test(raw) || !Number.isSafeInteger(page) || page > pages)
-    return <PageError pages={pages} />;
-  return <Home page={page} tag={tag} />;
+export function Listing({ data }: { data: ListingData }) {
+  if (!data.listing) return <PageError pages={data.pages} />;
+  return <Home {...data.listing} pages={data.pages} />;
 }
-function Home({ page, tag }: { page: number; tag?: string }) {
+function Home({
+  page,
+  tag,
+  cards,
+  count,
+  pages,
+}: NonNullable<ListingData["listing"]> & { pages: number }) {
   const meta = listMeta(page, tag);
   useMeta(meta.title, meta.description, meta.path);
   const [expanded, setExpanded] = useState(false);
@@ -34,16 +44,14 @@ function Home({ page, tag }: { page: number; tag?: string }) {
       setExpanded(false);
     }
   }
-  const list = groups.get(tag ?? "") ?? notes;
-  const pages = pageCount(list.length);
   return (
     <>
       <div className="flex items-center gap-3 mt-10 mb-6">
         <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">
-          {tag ? list[0].tag : "All notes"}
+          {tag ? groups.get(tag)!.label : "All notes"}
         </h1>
         <span className="badge">
-          <Count n={list.length} />
+          <Count n={count} />
         </span>
       </div>
       <div
@@ -60,8 +68,8 @@ function Home({ page, tag }: { page: number; tag?: string }) {
           onClick={() => setExpanded(!expanded)}
         >
           <Tags size={18} />
-          {tag ? list[0].tag : "All tags"}
-          <Count n={list.length} />
+          {tag ? groups.get(tag)!.label : "All tags"}
+          <Count n={count} />
           <ChevronDown size={18} />
         </button>
         <nav
@@ -77,7 +85,7 @@ function Home({ page, tag }: { page: number; tag?: string }) {
             data-selected={!tag ? "true" : undefined}
           >
             <Layers size={16} />
-            All <Count n={notes.length} />
+            All <Count n={total} />
           </Link>
           {topics.map((key) => {
             const items = groups.get(key)!;
@@ -90,8 +98,8 @@ function Home({ page, tag }: { page: number; tag?: string }) {
                 data-selected={tag === key ? "true" : undefined}
               >
                 <Icon size={16} />
-                {items[0].tag}
-                <Count n={items.length} />
+                {items.label}
+                <Count n={items.count} />
               </Link>
             );
           })}
@@ -101,7 +109,7 @@ function Home({ page, tag }: { page: number; tag?: string }) {
         key={JSON.stringify([page, tag])}
         className="enter grid sm:grid-cols-2 lg:grid-cols-3 gap-5"
       >
-        {list.slice((page - 1) * size, page * size).map((n) => {
+        {cards.map((n) => {
           const Icon = iconFor(n.tag);
           return (
             <Link
@@ -134,7 +142,7 @@ function Home({ page, tag }: { page: number; tag?: string }) {
           );
         })}
       </section>
-      {!notes.length && <p>No notes yet.</p>}
+      {!total && <p>No notes yet.</p>}
       <nav
         aria-label="Pagination"
         className="pager flex justify-center gap-5 items-center mt-9 text-sm"
@@ -153,10 +161,10 @@ function Home({ page, tag }: { page: number; tag?: string }) {
           <small className="block mt-1">
             {tag && (
               <>
-                <Count n={list.length} /> of{" "}
+                <Count n={count} /> of{" "}
               </>
             )}
-            <Count n={notes.length} /> {notes.length === 1 ? "note" : "notes"}
+            <Count n={total} /> {total === 1 ? "note" : "notes"}
           </small>
         </div>
         {page < pages ? (

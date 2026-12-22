@@ -4,7 +4,7 @@ import { ArrowUpRight, ArrowLeft, ArrowRight } from "lucide-react";
 import { Count } from "../components/Count";
 import { useMeta } from "../hooks/useMeta";
 import { icons, iconFor } from "../data/tags";
-import { groups, notes, topics, listLink } from "../data/notes";
+import { groups, total, topics, listLink } from "../data/notes";
 
 const labels = new Map([
   ["ai", "AI"],
@@ -19,10 +19,10 @@ export const directory = Array.from(
       key,
       label:
         labels.get(key) ??
-        items?.[0].tag ??
+        items?.label ??
         key.charAt(0).toUpperCase() + key.slice(1),
       Icon: iconFor(key),
-      count: items?.length ?? 0,
+      count: items?.count ?? 0,
     };
   },
 ).sort(
@@ -67,9 +67,8 @@ function Directory({ page }: { page: number }) {
         </span>
       </div>
       <p className="tag-summary">
-        <Count n={notes.length} /> {notes.length === 1 ? "note" : "notes"}{" "}
-        across <Count n={groups.size} /> active{" "}
-        {groups.size === 1 ? "tag" : "tags"}
+        <Count n={total} /> {total === 1 ? "note" : "notes"} across{" "}
+        <Count n={groups.size} /> active {groups.size === 1 ? "tag" : "tags"}
       </p>
       <ul className="directory">
         {directory
@@ -106,7 +105,12 @@ function Directory({ page }: { page: number }) {
 }
 
 export function TagPagination({ page }: { page: number }) {
-  if (tagPages < 2 || !Number.isSafeInteger(page) || page < 1 || page > tagPages)
+  if (
+    tagPages < 2 ||
+    !Number.isSafeInteger(page) ||
+    page < 1 ||
+    page > tagPages
+  )
     return null;
 
   function control(rel: "prev" | "next") {
@@ -125,7 +129,8 @@ export function TagPagination({ page }: { page: number }) {
       );
 
     if (import.meta.env.SSR) {
-      const href = import.meta.env.BASE_URL + tagMeta(target).path.slice(1) + "/";
+      const href =
+        import.meta.env.BASE_URL + tagMeta(target).path.slice(1) + "/";
       return (
         <a {...props} href={href}>
           {icon}

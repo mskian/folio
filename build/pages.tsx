@@ -3,9 +3,12 @@ import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { RouterProvider } from "@tanstack/react-router";
 import { makeRouter } from "../src/router";
 import { tagMeta, tagPages } from "../src/pages/TagDirectory";
-import { groups, listMeta, notes, topics } from "../src/data/notes";
+import { groups, listMeta, topics } from "../src/data/notes";
 import { pageCount } from "../src/lib/pagination";
 
+declare const __NOTES__: ReturnType<typeof import("./catalog").catalog>;
+const notes = __NOTES__;
+export const bySlug = new Map(notes.map((n) => [n.slug, n]));
 declare const __ORIGIN__: string;
 const base = import.meta.env.BASE_URL;
 const href = (path: string) => base + (path === "/" ? "" : path.slice(1) + "/");
@@ -18,7 +21,7 @@ function add(meta: Meta) {
 }
 
 for (const tag of [undefined, ...topics]) {
-  const total = pageCount(tag ? groups.get(tag)!.length : notes.length);
+  const total = pageCount(tag ? groups.get(tag)!.count : notes.length);
   for (let i = 1; i <= total; i++) add(listMeta(i, tag));
 }
 
