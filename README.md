@@ -4,32 +4,97 @@ Folio is a static notes site built with React, Vite and MDX. Publish technical n
 
 Each note has its own HTML page, title, description, canonical link and BlogPosting structured data. Readers can open an article before JavaScript loads. Folio loads each note’s interactive code separately.
 
+Folio now features a custom static generation pipeline with React hydration, SEO-ready HTML, build-generated article loaders, metadata splitting, optimized JavaScript delivery and improved content validation.
+
+Tested with 150 MDX notes, 208 generated HTML documents and 25 listing pages, with all 12 automated tests passing.
+
+Designed for lightweight static hosting on GitHub Pages and Cloudflare Pages without a production database or application server.
+
 ---
 
-## How Folio Works
+## 🚀 Folio Architecture
 
-Implemented React hydration for Folio to reuse pre-rendered HTML, reduce unnecessary DOM reconstruction and improve visual consistency during initial page loads. Includes shared routing, hydration validation, error recovery and static SEO compatibility.
+Folio is a custom static site generator built with React, TypeScript,
+Vite and MDX. It combines build-time HTML generation with React
+hydration, lazy loading and optimized metadata delivery.
 
 ```mermaid
 flowchart TD
-    A[MDX Notes] --> B[Content Validation]
-    B --> C[Vite Production Build]
-    C --> D[React Static Rendering]
-    C --> E[JavaScript Code Splitting]
-    D --> F[HTML and SEO Metadata]
-    F --> G[Static Hosting]
-    E --> G
-    G --> H[Browser Request]
-    H --> I[Display Static HTML]
-    I --> J[Load JavaScript]
-    J --> K{Hydration Compatible?}
-    K -->|Yes| L[React hydrateRoot]
-    K -->|No| M[Client Rendering Fallback]
-    L --> N[Reuse Existing DOM]
-    N --> O[Interactive Website]
-    M --> O
-    O --> P[Client Side Navigation]
-    P --> Q[Load Required Modules]
+    A[MDX Notes] --> B[Content Processing]
+    B --> C[Frontmatter Validation]
+    C --> D{Valid Content?}
+
+    D -->|No| E[Build Error]
+    D -->|Yes| F[Catalog Generation]
+
+    F --> G[Slug Generation]
+    F --> H[Metadata Processing]
+    F --> I[Tag Classification]
+
+    G --> J[Build Generated Slug Loaders]
+    H --> K[Metadata Splitting]
+    I --> L[Pagination Generation]
+
+    J --> M[Vite Production Build]
+    K --> M
+    L --> M
+
+    M --> N[React Static Rendering]
+    M --> O[JavaScript Code Splitting]
+    M --> P[CSS Optimization]
+
+    N --> Q[SEO Ready HTML]
+    O --> R[Lazy Loaded Modules]
+    P --> S[Optimized Stylesheets]
+
+    Q --> T[Static Output]
+    R --> T
+    S --> T
+
+    T --> U[GitHub Pages]
+    T --> V[Cloudflare Pages]
+
+    U --> W[Browser Request]
+    V --> W
+
+    W --> X{Page Exists?}
+
+    X -->|No| Y[Static 404 Page]
+    X -->|Yes| Z[Display Static HTML]
+
+    Z --> AA[Load Required JavaScript]
+    AA --> AB{Hydration Compatible?}
+
+    AB -->|Yes| AC[React hydrateRoot]
+    AB -->|No| AD[Client Rendering Fallback]
+
+    AC --> AE[Reuse Existing DOM]
+    AE --> AF[Interactive Website]
+    AD --> AF
+
+    AF --> AG[Client Side Navigation]
+
+    AG --> AH[Load Requested Metadata]
+    AG --> AI[Load Requested Article]
+    AG --> AJ[Load Tag Directory]
+
+    AH --> AK[Runtime Validation]
+    AI --> AK
+    AJ --> AK
+
+    AK --> AL[Render Requested Content]
+
+    style A fill:#2563eb,color:#fff,stroke:#1d4ed8
+    style B fill:#2563eb,color:#fff,stroke:#1d4ed8
+    style F fill:#2563eb,color:#fff,stroke:#1d4ed8
+    style M fill:#2563eb,color:#fff,stroke:#1d4ed8
+    style T fill:#2563eb,color:#fff,stroke:#1d4ed8
+    style W fill:#2563eb,color:#fff,stroke:#1d4ed8
+    style AC fill:#7c3aed,color:#fff,stroke:#6d28d9
+    style AF fill:#16a34a,color:#fff,stroke:#15803d
+    style AL fill:#16a34a,color:#fff,stroke:#15803d
+    style E fill:#dc2626,color:#fff,stroke:#b91c1c
+    style Y fill:#dc2626,color:#fff,stroke:#b91c1c
 ```
 
 [See the changelog](CHANGELOG.md)
@@ -159,74 +224,80 @@ Markdown links and explicit MDX anchors open in a new tab with `nofollow noopene
 
 Run `node --test tests/validation.mjs` to check origin, count and URL handling.
 
-## 🚀 Performance Benchmark
+## ⚡ Performance and Scalability
 
-Folio was tested with 150 MDX notes containing headings, paragraphs,
-code blocks and multiple tags using the hydration-enabled static generator.
+Folio has been tested with 150 MDX notes using its custom static
+generation pipeline, React hydration and optimized article loaders.
 
 ```mermaid
 flowchart TD
-    A[Performance Benchmark] --> B[9 Original Notes]
+    A[Performance Benchmark] --> B[9 MDX Notes]
     A --> C[150 MDX Notes]
 
-    B --> D[Production Build]
-    C --> E[Production Build]
+    B --> D[Static Generation]
+    C --> E[Static Generation]
 
-    D --> F["Build Time: 10.98s<br/>Peak Memory: 402 MB<br/>Output Size: 605 KB"]
-    E --> G["Build Time: 9.21s<br/>Peak Memory: 436 MB<br/>Output Size: 3.4 MB"]
+    D --> F["20 HTML Files<br/>2 Listing Pages"]
+    E --> G["208 HTML Files<br/>25 Listing Pages"]
 
-    F --> H["20 HTML Files<br/>2 Listing Pages<br/>107 KB Gzip JS"]
-    G --> I["208 HTML Files<br/>25 Listing Pages<br/>115 KB Gzip JS"]
+    F --> H["Initial JavaScript<br/>Approximately 107 KB Gzip"]
+    G --> I["Initial JavaScript<br/>Approximately 107 KB Gzip"]
 
-    H --> J[Validation]
-    I --> J
+    H --> J["Article Loader<br/>667 Bytes Gzip"]
+    I --> K["Article Loader<br/>3.5 KB Gzip"]
 
-    J --> K[Static HTML Generation]
-    J --> L[Canonical URL Validation]
-    J --> M[Pagination Integrity]
-    J --> N[Automated Tests]
+    J --> L[Automated Validation]
+    K --> L
 
-    K --> O[All Checks Passed]
-    L --> O
-    M --> O
-    N --> O
+    L --> M[Metadata Validation]
+    L --> N[Pagination Integrity]
+    L --> O[Static HTML Validation]
+    L --> P[Article Loader Validation]
+
+    M --> Q[12 Tests Passed]
+    N --> Q
+    O --> Q
+    P --> Q
+
+    Q --> R[Successful Production Build]
 
     style A fill:#2563eb,color:#fff,stroke:#1d4ed8
-    style O fill:#16a34a,color:#fff,stroke:#15803d
+    style B fill:#0284c7,color:#fff,stroke:#0369a1
+    style C fill:#0284c7,color:#fff,stroke:#0369a1
+    style L fill:#7c3aed,color:#fff,stroke:#6d28d9
+    style Q fill:#16a34a,color:#fff,stroke:#15803d
+    style R fill:#16a34a,color:#fff,stroke:#15803d
 ```
 
 ### Benchmark Results
 
 | Metric | 9 Notes | 150 Notes |
 |---|---:|---:|
-| Build Time | 10.98s | 9.21s |
-| Peak Build Memory | 402 MB | 436 MB |
 | Generated HTML Files | 20 | 208 |
 | Listing Pages | 2 | 25 |
-| Total Output Size | 605 KB | 3.4 MB |
-| Initial JavaScript (Gzip) | 107 KB | 115 KB |
-| Build Status | ✅ Passed | ✅ Passed |
-
-### Validation
-
-- ✅ All 150 MDX articles generated successfully
-- ✅ All 150 canonical URLs verified
-- ✅ All 25 listing pages generated successfully
-- ✅ No duplicate or missing notes
-- ✅ All seven automated tests passed
+| Initial JS Before Metadata Splitting | 107.1 KB | 114.8 KB |
+| Initial JS After Metadata Splitting | 106.7 KB | 107.3 KB |
+| Optimized Article Loader | 1,703 B | 18,204 B |
+| Optimized Article Loader (Gzip) | 667 B | 3,506 B |
+| Automated Tests | 12/12 | 12/12 |
+| Production Build | ✅ Passed | ✅ Passed |
 
 ### Performance Highlights
 
-- 16.7× more notes with approximately 8.5% higher peak build memory.
-- Approximately 7.3% increase in compressed initial JavaScript.
-- Individual MDX modules loaded on demand.
-- Static HTML generation with React hydration.
-- No production application server or database required.
+- Metadata splitting reduced initial JavaScript growth to 654 bytes
+  between the nine-note and 150-note benchmark builds.
+- Build-generated slug loaders reduced article loader size by
+  approximately 27% at 150 notes.
+- Individual article modules load on demand.
+- Pagination metadata loads in separate chunks.
+- Static HTML remains readable without JavaScript.
+- React hydration reuses existing page markup.
+- No production database or application server required.
 
-> **Note:** Benchmarks were performed using Node.js 24 with
-> preinstalled dependencies, nine original notes and 141 synthetic
-> MDX notes. Build times may vary depending on hardware, caching
-> and execution environment.
+> Benchmarks were performed using Node.js 24, nine original notes
+> and 141 synthetic MDX notes. Initial JavaScript measurements use
+> gzip compression. Results may vary depending on content, hardware,
+> dependency versions and build environment.
 
 ## Checking page source
 
