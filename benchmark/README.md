@@ -176,40 +176,10 @@ flowchart TD
 ## Build log
 
 ```sh
-[WARN] The following settings in pnpm-workspace.yaml are not recognized by this version of pnpm and were ignored: "permissions" (did you mean "version"?).
-[WARN] The following settings in pnpm-workspace.yaml are not recognized by this version of pnpm and were ignored: "permissions" (did you mean "version"?).
 ? Verifying lockfile against supply-chain policies (260 entries)...
 Lockfile is up to date, resolution step is skipped
 Already up to date
-[WARN] Request took 10985ms: https://registry.npmjs.org/@tailwindcss%2Foxide-wasm32-wasi
-[WARN] Request took 11193ms: https://registry.npmjs.org/@tailwindcss%2Fnode
-[WARN] Request took 15024ms: https://registry.npmjs.org/@tailwindcss%2Foxide-darwin-x64
-[WARN] Request took 15117ms: https://registry.npmjs.org/@tailwindcss%2Foxide-android-arm64
-[WARN] Request took 11371ms: https://registry.npmjs.org/@tailwindcss%2Fvite
-[WARN] Request took 12653ms: https://registry.npmjs.org/@tanstack%2Freact-router
-[WARN] Request took 18284ms: https://registry.npmjs.org/@tailwindcss%2Foxide-linux-x64-gnu
-[WARN] Request took 10880ms: https://registry.npmjs.org/@types%2Freact
-[WARN] Request took 19183ms: https://registry.npmjs.org/@tailwindcss%2Foxide-freebsd-x64
-[WARN] Request took 20728ms: https://registry.npmjs.org/pnpm
-
-   ╭──────────────────────────────────────────────────────────────────────╮
-   │                                                                      │
-   │                 Update available! 11.25.0 → 12.30.1.                 │
-   │                 Changelog: https://pnpm.io/v/12.30.1                 │
-   │   To update, run: curl -fsSL https://get.pnpm.io/install.sh | sh -   │
-   │                                                                      │
-   ╰──────────────────────────────────────────────────────────────────────╯
-
-[WARN] Request took 19556ms: https://registry.npmjs.org/@tailwindcss%2Foxide-linux-arm64-musl
-[WARN] Request took 19757ms: https://registry.npmjs.org/@tailwindcss%2Foxide-linux-arm-gnueabihf
-[WARN] Request took 15645ms: https://registry.npmjs.org/@tailwindcss%2Foxide-win32-x64-msvc
-[WARN] Request took 19900ms: https://registry.npmjs.org/@tailwindcss%2Foxide-linux-arm64-gnu
-[WARN] Request took 19954ms: https://registry.npmjs.org/@tailwindcss%2Foxide-darwin-arm64
-[WARN] Request took 20003ms: https://registry.npmjs.org/@tailwindcss%2Foxide-linux-x64-musl
-[WARN] Request took 15568ms: https://registry.npmjs.org/@tailwindcss%2Foxide
-[WARN] Request took 13977ms: https://registry.npmjs.org/@types%2Fnode
 ✓ Lockfile passes supply-chain policies (260 entries in 22.7s)
-
 Done in 27.7s using pnpm v11.25.0
 $ tsc --noEmit && vite build && vite build --ssr build/render.tsx --outDir node_modules/.folio && node node_modules/.folio/render.js
 vite v8.4.4 building client environment for production...

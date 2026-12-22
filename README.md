@@ -299,6 +299,8 @@ flowchart TD
 > gzip compression. Results may vary depending on content, hardware,
 > dependency versions and build environment.
 
+**[See the 500 mdx file benchmark test](benchmark/README.md)**  
+
 ## Checking page source
 
 Publish the entire `dist` directory from `pnpm build`. Avoid a wildcard rewrite to the home page. If using Nginx, use `try_files $uri $uri/ =404` in the site location. The static files use directory URLs ending in a slash. New topic links use paths such as `/topic/linux/1/`. Old query filters still work in the browser but a static server cannot select HTML by query string.
