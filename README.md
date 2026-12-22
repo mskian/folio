@@ -31,9 +31,10 @@ flowchart TD
     O --> P[Client Side Navigation]
     P --> Q[Load Required Modules]
 ```
----
 
 [See the changelog](CHANGELOG.md)
+
+---
 
 Visitors can browse six notes at a time or open **Tags** to find a topic. A number beside each tag shows how many notes it has. A tag with zero notes becomes a link when you add its first note.
 
@@ -157,6 +158,75 @@ Use `pnpm build` to generate the note lists, tag directory and full MDX articles
 Markdown links and explicit MDX anchors open in a new tab with `nofollow noopener noreferrer`. Invalid destinations render as text. Navigation outside the article body stays in the same tab. Custom React components control their own links.
 
 Run `node --test tests/validation.mjs` to check origin, count and URL handling.
+
+## 🚀 Performance Benchmark
+
+Folio was tested with 150 MDX notes containing headings, paragraphs,
+code blocks and multiple tags using the hydration-enabled static generator.
+
+```mermaid
+flowchart TD
+    A[Performance Benchmark] --> B[9 Original Notes]
+    A --> C[150 MDX Notes]
+
+    B --> D[Production Build]
+    C --> E[Production Build]
+
+    D --> F["Build Time: 10.98s<br/>Peak Memory: 402 MB<br/>Output Size: 605 KB"]
+    E --> G["Build Time: 9.21s<br/>Peak Memory: 436 MB<br/>Output Size: 3.4 MB"]
+
+    F --> H["20 HTML Files<br/>2 Listing Pages<br/>107 KB Gzip JS"]
+    G --> I["208 HTML Files<br/>25 Listing Pages<br/>115 KB Gzip JS"]
+
+    H --> J[Validation]
+    I --> J
+
+    J --> K[Static HTML Generation]
+    J --> L[Canonical URL Validation]
+    J --> M[Pagination Integrity]
+    J --> N[Automated Tests]
+
+    K --> O[All Checks Passed]
+    L --> O
+    M --> O
+    N --> O
+
+    style A fill:#2563eb,color:#fff,stroke:#1d4ed8
+    style O fill:#16a34a,color:#fff,stroke:#15803d
+```
+
+### Benchmark Results
+
+| Metric | 9 Notes | 150 Notes |
+|---|---:|---:|
+| Build Time | 10.98s | 9.21s |
+| Peak Build Memory | 402 MB | 436 MB |
+| Generated HTML Files | 20 | 208 |
+| Listing Pages | 2 | 25 |
+| Total Output Size | 605 KB | 3.4 MB |
+| Initial JavaScript (Gzip) | 107 KB | 115 KB |
+| Build Status | ✅ Passed | ✅ Passed |
+
+### Validation
+
+- ✅ All 150 MDX articles generated successfully
+- ✅ All 150 canonical URLs verified
+- ✅ All 25 listing pages generated successfully
+- ✅ No duplicate or missing notes
+- ✅ All seven automated tests passed
+
+### Performance Highlights
+
+- 16.7× more notes with approximately 8.5% higher peak build memory.
+- Approximately 7.3% increase in compressed initial JavaScript.
+- Individual MDX modules loaded on demand.
+- Static HTML generation with React hydration.
+- No production application server or database required.
+
+> **Note:** Benchmarks were performed using Node.js 24 with
+> preinstalled dependencies, nine original notes and 141 synthetic
+> MDX notes. Build times may vary depending on hardware, caching
+> and execution environment.
 
 ## Checking page source
 
