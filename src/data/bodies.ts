@@ -1,18 +1,10 @@
-import type { MDXContent } from "mdx/types";
+import loaders from "virtual:folio-notes";
 import { groups, total } from "./notes";
 import { validateNote } from "./validate";
 
-declare const __NOTE_FILES__: [string, string][];
-const files = new Map(__NOTE_FILES__);
-const bodies = import.meta.glob<{ default: MDXContent; folioNote: unknown }>(
-  "../../notes/*.mdx",
-);
-
 export async function loadNote(slug: string) {
-  const file = files.get(slug);
-  if (!file) return;
-  const load = bodies["../../notes/" + file];
-  if (!load) throw Error("Missing article module");
+  const load = loaders.get(slug);
+  if (!load) return;
   const module = await load();
   if (typeof module.default !== "function")
     throw Error("Invalid article module");

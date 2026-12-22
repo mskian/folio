@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
+import { splitCatalog } from "../build/split.ts";
 import { validateCards, validateNote } from "../src/data/validate.ts";
 
 const card = {
@@ -50,4 +51,45 @@ test("homepage does not preload article modules or listing chunks", () => {
     /(?:href|src)="[^"]*assets\/(?:bodies-|_virtual_folio-part-)/,
   );
   assert.match(head, /type="module"/);
+});
+
+test("article loader rejects duplicate and invalid entries", () => {
+  const entry = { ...card, file: "linux-1.mdx", description: "Linux." };
+  assert.throws(
+    () => splitCatalog([entry, { ...entry, file: "copy.mdx" }]),
+    /duplicate article slug/,
+  );
+  assert.throws(
+    () => splitCatalog([entry, { ...entry, slug: "copy" }]),
+    /Duplicate article file/,
+  );
+  for (const slug of ["", "../linux", "linux--1", "linux/1"])
+    assert.throws(() => splitCatalog([{ ...entry, slug }]), /article slug/);
+  for (const file of [
+    "../x.mdx",
+    "x.mdx?raw",
+    "x#y.mdx",
+    "dir\\x.mdx",
+    "note.js",
+  ])
+    assert.throws(() => splitCatalog([{ ...entry, file }]), /filename/);
+});
+
+test("generated imports use only catalog slugs and quoted paths", () => {
+  const entry = {
+    ...card,
+    slug: "தமிழ்",
+    file: 'தமிழ் "note".mdx',
+    description: "Test.",
+  };
+  const { plugin } = splitCatalog([entry]);
+  const source = plugin.load(plugin.resolveId("virtual:folio-notes"));
+  assert.ok(source.includes(JSON.stringify(entry.slug)));
+  assert.ok(
+    source.includes(`import(${JSON.stringify("/notes/" + entry.file)})`),
+  );
+  assert.equal(
+    splitCatalog([]).plugin.load("\0virtual:folio-notes"),
+    "export default new Map([])",
+  );
 });

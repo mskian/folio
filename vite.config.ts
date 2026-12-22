@@ -62,7 +62,6 @@ export default defineConfig(({ mode, isSsrBuild, command }) => {
       __NOTES__: JSON.stringify(
         isSsrBuild || command === "serve" ? entries : [],
       ),
-      __NOTE_FILES__: JSON.stringify(split.files),
       __SUMMARY__: JSON.stringify(split.summary),
       __ORIGIN__: JSON.stringify(origin),
     },
