@@ -28,18 +28,16 @@ export function PageError({ pages }: { pages?: number }) {
   );
 }
 export function Failure({
-  missing = false,
   section = "note",
 }: {
-  missing?: boolean;
   section?: "note" | "tag directory";
 }) {
   useMeta("Page unavailable · Folio", "Return to the notebook.");
   return (
     <div className="center" role="alert">
       <TriangleAlert />
-      {missing ? "Note not found" : "Could not load the " + section + "."}
-      {!missing && <button onClick={() => location.reload()}>Retry</button>}
+      Could not load the {section}.
+      <button onClick={() => location.reload()}>Retry</button>
       <Link to="/">All notes</Link>
     </div>
   );

@@ -37,3 +37,30 @@ test("count formatting", () => {
   assert.equal(shortCount(2100000), "2.1M");
   assert.equal(exactCount(2100000), "2,100,000");
 });
+
+import { noteHref } from "../src/lib/links.ts";
+
+test("note links allow web and contact URLs and reject unsafe input", () => {
+  for (const url of [
+    "https://example.org",
+    "/notes/a",
+    "../b",
+    "#part",
+    "mailto:a@example.org",
+    "tel:+123",
+  ])
+    assert.equal(noteHref(url), url);
+  for (const url of [
+    null,
+    {},
+    "",
+    "javascript:bad",
+    "data:text/html,x",
+    "java\nscript:bad",
+    "https://",
+    "https://user:pw@example.org",
+    "bad%xx",
+    "mailto:a%0ab",
+  ])
+    assert.equal(noteHref(url), undefined);
+});

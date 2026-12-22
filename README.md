@@ -1,6 +1,10 @@
 # Folio
 
-Folio is a small website for sharing notes. Write each note in its own file. Folio puts the newest notes first, gives each one a link and groups them by topic.
+Folio is a static notes site built with React, Vite and MDX. Publish technical notes, command-line examples and tutorials on GitHub Pages or Cloudflare Pages.
+
+Each note has its own HTML page, title, description, canonical link and BlogPosting structured data. Readers can open an article before JavaScript loads. Folio loads each note’s interactive code separately.
+
+[See the changelog](CHANGELOG.md)
 
 Visitors can browse six notes at a time or open **Tags** to find a topic. A number beside each tag shows how many notes it has. A tag with zero notes becomes a link when you add its first note.
 
@@ -42,16 +46,32 @@ Keep both lines of three dashes. Write one topic beside `tag`. Enter the year, m
 
 Your note now appears under **Cycling**. Its address ends in `/notes/my-first-ride`. You can change the title and keep the same link. Renaming the file changes the link.
 
-Folio uses the first part of your note as a short preview for search results. To write your own, add a line such as `description: A quiet ride to the lake.` just below the date.
+## Write a search description
+
+Add an optional plain-text description below the date in your note’s frontmatter.
+
+```yaml
+description: "Install Zepp’s Zeus CLI and sign in to start building apps and watch faces."
+```
+
+Folio uses your description first. If it is missing, blank or a non-string value, Folio extracts text from the note. It skips fenced code and headings, removes list markers and keeps link labels. A code-only note falls back to its title.
+
+Folio keeps up to **160 whitespace-separated words** and adds a full stop when the last sentence needs one. It preserves existing sentence punctuation. The static HTML, article microdata and browser navigation use the same description.
+
+The limit is a Folio setting. [Google’s snippet guidance](https://developers.google.com/search/docs/appearance/snippet) explains how search results can use page text and shorten previews to fit a device. Put the most useful detail first.
+
+To customize the homepage summary, edit `homeDescription` in [src/data/notes.ts](src/data/notes.ts).
 
 ## Find your way around
 
-| Address | What opens |
-| --- | --- |
-| `/` or `/page/1` | The newest notes |
-| `/page/2` | The next six notes, if available |
-| `/tag` | All topics and their note counts |
-| `/notes/my-first-ride` | Your example note |
+| Address                | What opens                            |
+| ---------------------- | ------------------------------------- |
+| `/` or `/page/1`       | The newest notes                      |
+| `/page/2`              | The next six notes, if available      |
+| `/tag`                 | First 12 topics and their note counts |
+| `/tag/page/2`          | Next 12 topics                        |
+| `/topic/linux/1/`      | The first page of Linux notes         |
+| `/notes/my-first-ride` | Your example note                     |
 
 Folio includes 30 topic icons. A new topic appears automatically with a general tag icon. You can change the pictures in [the icon list](src/data/tags.ts). Counts such as **1.2K** mean about 1,200. On a computer, hold the pointer over a count to see the full number.
 
@@ -83,12 +103,12 @@ Put the contents of the **folio** folder in your GitHub project. Keep **package.
 
 if Cloudflare Pages and use these settings,
 
-| Setting | Value |
-| --- | --- |
-| Build command | `pnpm build` |
-| Build output directory | `dist` |
-| NODE_VERSION | `24` |
-| SITE_URL | Your full website address starting with https:// |
+| Setting                | Value                                            |
+| ---------------------- | ------------------------------------------------ |
+| Build command          | `pnpm build`                                     |
+| Build output directory | `dist`                                           |
+| NODE_VERSION           | `24`                                             |
+| SITE_URL               | Your full website address starting with https:// |
 
 After you publish, open a note and refresh the page to check its link. Future changes you save to the connected GitHub branch will start a new build.
 
@@ -101,7 +121,26 @@ After you publish, open a note and refresh the page to check its link. Future ch
 - **A page says 404.** Open **Back to home**. That page may no longer exist after you removed a note.
 - **The live site still shows old notes.** Make sure the latest build finished and you uploaded the new **dist** folder.
 
+## Static HTML
+
+Use `pnpm build` to generate the note lists, tag directory and full MDX articles. The build renders trusted repository MDX in Node. Review contributions before running a build. Each article includes BlogPosting microdata. Set `SITE_URL` to your HTTPS origin for canonical links. GitHub Pages builds use `PAGES_URL` including the project path. Without either setting the static HTML uses a root-relative canonical. The browser resolves it against the current origin.
+
+Markdown links and explicit MDX anchors open in a new tab with `nofollow noopener noreferrer`. Invalid destinations render as text. Navigation outside the article body stays in the same tab. Custom React components control their own links.
+
+Run `node --test tests/validation.mjs` to check origin, count and URL handling.
+
+## Checking page source
+
+Publish the entire `dist` directory from `pnpm build`. Avoid a wildcard rewrite to the home page. If using Nginx, use `try_files $uri $uri/ =404` in the site location. The static files use directory URLs ending in a slash. New topic links use paths such as `/topic/linux/1/`. Old query filters still work in the browser but a static server cannot select HTML by query string.
+
+Run `node --test tests/source.mjs` after building with the same environment variables to compare HTTP responses against the files in `dist`.
+
+## Error pages and browser bundles
+
+Run `pnpm build` followed by `pnpm test` with the same environment. Publish the complete output including `404.html`. GitHub Pages and Cloudflare Pages can serve this file for unmatched paths. For Nginx at the domain root add `error_page 404 /404.html;` alongside the site location. Preserve the HTTP 404 status and avoid redirects to the home page.
+
+The production error document includes CSS and the small theme script. It works without the React app. It has no canonical URL and requests no indexing. The browser build separates React and the router into hashed chunks. The renderer uses the temporary Vite manifest to preload the matching MDX or tag module on direct visits. Keep old hashed assets available during a deployment if your hosting setup supports it.
+
 ## License
 
-Folio uses the [MIT License](LICENSE). You can use, change and share the project. Keep the copyright and license text with copies you share.
-
+Folio is available under the [MIT License](LICENSE).

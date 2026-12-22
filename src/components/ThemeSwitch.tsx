@@ -19,6 +19,7 @@ export function ThemeSwitch() {
   const choice = useSyncExternalStore(
     subscribe,
     () => document.documentElement.dataset.preference,
+    () => "system",
   );
   return (
     <div role="group" aria-label="Theme" className="switch flex">

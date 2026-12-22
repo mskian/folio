@@ -1,8 +1,9 @@
+import { homeDescription } from "../data/notes";
 import { useLayoutEffect } from "react";
 declare const __ORIGIN__: string;
 export function useMeta(
   title: string,
-  description = "Browse Folio notes by topic and date.",
+  description = homeDescription,
   path?: string,
 ) {
   useLayoutEffect(() => {
@@ -27,7 +28,10 @@ export function useMeta(
       old?.remove();
       return;
     }
-    const url = new URL(import.meta.env.BASE_URL + path.slice(1), origin);
+    const url = new URL(
+      import.meta.env.BASE_URL + path.slice(1).replace(/([^/])$/, "$1/"),
+      origin,
+    );
     if (url.origin !== origin) {
       old?.remove();
       return;

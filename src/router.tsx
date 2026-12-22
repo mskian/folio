@@ -1,5 +1,5 @@
 import { LoaderCircle } from "lucide-react";
-import type { ComponentType } from "react";
+import type { MDXContent } from "mdx/types";
 import {
   lazyRouteComponent,
   createRootRoute,
@@ -7,14 +7,13 @@ import {
   createRouter,
   notFound,
 } from "@tanstack/react-router";
-import { client } from "./lib/client";
-import { bySlug, validTag } from "./data/notes";
+import { bySlug, validTag, topicKeys } from "./data/notes";
 import { Frame } from "./components/Frame";
 import { PageError, Failure } from "./pages/Errors";
 import { Listing } from "./pages/Home";
 import { Reader } from "./pages/Reader";
 
-const bodies = import.meta.glob<{ default: ComponentType }>("../notes/*.mdx");
+const bodies = import.meta.glob<{ default: MDXContent }>("../notes/*.mdx");
 const root = createRootRoute({
   component: Frame,
   notFoundComponent: () => <PageError />,
@@ -50,10 +49,19 @@ const numbered = createRoute({
     return <Listing raw={number} tag={tag} />;
   },
 });
+const topicRoute = createRoute({
+  getParentRoute: () => root,
+  path: "/topic/$topic/$number",
+  component: function Topic() {
+    const { topic, number } = topicRoute.useParams();
+    const tag = topicKeys.get(topic);
+    return tag ? <Listing raw={number} tag={tag} /> : <PageError />;
+  },
+});
 const reader = createRoute({
   getParentRoute: () => root,
   path: "/notes/$slug",
-  notFoundComponent: () => <Failure missing />,
+  notFoundComponent: () => <PageError />,
   validateSearch: (s: Record<string, unknown>): { tag?: string } => ({
     tag: validTag(s.tag),
   }),
@@ -62,17 +70,12 @@ const reader = createRoute({
     if (!n) throw notFound();
     const load = bodies["../notes/" + n.file];
     if (!load) throw notFound();
-    const module = await client.ensureQueryData({
-      queryKey: ["note", n.slug],
-      queryFn: load,
-      staleTime: Infinity,
-      retry: false,
-      networkMode: "always",
-    });
+    const module = await load();
     if (typeof module.default !== "function") throw Error("Invalid note");
     return { n, Body: module.default };
   },
   component: Reader,
+  staleTime: Infinity,
   pendingMs: 120,
   pendingMinMs: 150,
   pendingComponent: () => (
@@ -92,10 +95,24 @@ const tags = createRoute({
   ),
   errorComponent: () => <Failure section="tag directory" />,
 });
+const tagPage = createRoute({
+  getParentRoute: () => root,
+  path: "/tag/page/$number",
+  component: tags.options.component,
+  errorComponent: tags.options.errorComponent,
+});
 export const router = createRouter({
   basepath: import.meta.env.BASE_URL,
-  routeTree: root.addChildren([home, numbered, reader, tags]),
-  scrollRestoration: true,
+  routeTree: root.addChildren([
+    home,
+    numbered,
+    reader,
+    tags,
+    tagPage,
+    topicRoute,
+  ]),
+  trailingSlash: "always",
+  scrollRestoration: !import.meta.env.SSR,
 });
 declare module "@tanstack/react-router" {
   interface Register {

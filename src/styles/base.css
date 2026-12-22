@@ -1,4 +1,8 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@source "../";
+@source "../../notes";
+@source "../../build/pages.tsx";
+@source "../../index.html";
 :root {
   color-scheme: light;
   --bg: #fff9f8;
@@ -219,8 +223,8 @@ article time {
   }
   @keyframes appear {
     from {
-      opacity: 0;
-      transform: translateY(6px);
+      opacity: 0.65;
+      transform: translateY(4px);
     }
   }
   a,
@@ -444,4 +448,93 @@ article h1 {
   .card:active {
     transform: none;
   }
+}
+
+.body {
+  font-size: clamp(1.04rem, 0.98rem + 0.42vw, 1.18rem);
+  line-height: 1.78;
+  overflow-wrap: anywhere;
+}
+.body :is(h1, h2, h3, h4, h5, h6) {
+  margin-block: 1.8em 0.6em;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  scroll-margin-top: 2rem;
+}
+.body h1 {
+  font-size: 1.85em;
+}
+.body h2 {
+  font-size: 1.55em;
+}
+.body h3 {
+  font-size: 1.3em;
+}
+.body h4 {
+  font-size: 1.12em;
+}
+.body :is(p, li, blockquote) {
+  text-wrap: pretty;
+}
+.body li + li,
+.body li > :is(ul, ol) {
+  margin-top: 0.42em;
+}
+.body li::marker {
+  color: var(--link);
+}
+.body blockquote {
+  padding-block: 0.4em;
+  background: var(--hover);
+  padding-inline-end: 1em;
+}
+.body blockquote > * + * {
+  margin-top: 0.8em;
+}
+.body code {
+  font-size: 0.89em;
+}
+.body pre {
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  line-height: 1.6;
+  tab-size: 2;
+  white-space: pre;
+  text-wrap: nowrap;
+}
+.body pre code {
+  background: transparent;
+  padding: 0;
+  white-space: inherit;
+}
+.body :is(img, video) {
+  max-width: 100%;
+  height: auto;
+}
+.body table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.94em;
+}
+.body :is(th, td) {
+  padding: 0.6em 0.85em;
+  border: 1px solid var(--line);
+  text-align: start;
+}
+.body th {
+  background: var(--hover);
+}
+.body hr {
+  margin-block: 2em;
+  border-color: var(--line);
+}
+.pager[aria-label="Tag pagination"] :is(a, button) {
+  width: 44px;
+  height: 44px;
+}
+.pager[aria-label="Tag pagination"] {
+  flex-wrap: wrap;
 }

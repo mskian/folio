@@ -15,7 +15,7 @@ export function Frame() {
         <div className="header-tools">
           <Link
             className="tag-nav"
-            to="/tag"
+            to="/tag/"
             aria-label="Browse tags"
             title="Browse tags"
           >

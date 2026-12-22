@@ -13,7 +13,7 @@ import { iconFor } from "../data/tags";
 import { format } from "../lib/date";
 import { useState, useRef } from "react";
 import { size, pageCount } from "../lib/pagination";
-import { notes, groups, topics } from "../data/notes";
+import { notes, groups, topics, listMeta, listLink } from "../data/notes";
 import { Count } from "../components/Count";
 import { PageError } from "./Errors";
 export function Listing({ raw, tag }: { raw: string; tag?: string }) {
@@ -24,13 +24,8 @@ export function Listing({ raw, tag }: { raw: string; tag?: string }) {
   return <Home page={page} tag={tag} />;
 }
 function Home({ page, tag }: { page: number; tag?: string }) {
-  const path = page === 1 ? "/" : "/page/" + page;
-  const filter = tag ? "?" + new URLSearchParams({ tag }).toString() : "";
-  useMeta(
-    page === 1 ? "Folio · Notes" : "Page " + page + " · Folio",
-    undefined,
-    path + filter,
-  );
+  const meta = listMeta(page, tag);
+  useMeta(meta.title, meta.description, meta.path);
   const [expanded, setExpanded] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   function closeTags() {
@@ -90,8 +85,7 @@ function Home({ page, tag }: { page: number; tag?: string }) {
             return (
               <Link
                 key={key}
-                to="/"
-                search={{ tag: key }}
+                {...listLink(1, key)}
                 onClick={closeTags}
                 data-selected={tag === key ? "true" : undefined}
               >
@@ -112,7 +106,7 @@ function Home({ page, tag }: { page: number; tag?: string }) {
           return (
             <Link
               key={n.slug}
-              to="/notes/$slug"
+              to="/notes/$slug/"
               params={{ slug: n.slug }}
               search={{ tag }}
               className="card flex flex-col items-start justify-between min-h-60 p-6 rounded-3xl gap-7"
@@ -146,12 +140,7 @@ function Home({ page, tag }: { page: number; tag?: string }) {
         className="pager flex justify-center gap-5 items-center mt-9 text-sm"
       >
         {page > 1 ? (
-          <Link
-            aria-label="Previous page"
-            to="/page/$number"
-            params={{ number: String(page - 1) }}
-            search={{ tag }}
-          >
+          <Link aria-label="Previous page" {...listLink(page - 1, tag)}>
             <ArrowLeft />
           </Link>
         ) : (
@@ -171,12 +160,7 @@ function Home({ page, tag }: { page: number; tag?: string }) {
           </small>
         </div>
         {page < pages ? (
-          <Link
-            aria-label="Next page"
-            to="/page/$number"
-            params={{ number: String(page + 1) }}
-            search={{ tag }}
-          >
+          <Link aria-label="Next page" {...listLink(page + 1, tag)}>
             <ArrowRight />
           </Link>
         ) : (

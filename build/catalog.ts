@@ -1,3 +1,4 @@
+import { noteDescription } from "./description.ts";
 import { parse } from "yaml";
 import { readFileSync, readdirSync } from "node:fs";
 export function catalog() {
@@ -26,25 +27,13 @@ export function catalog() {
         new Date(date).toISOString().slice(0, 10) !== date
       )
         throw Error("Invalid title, tag or date in " + file);
-      const excerpt = match[2]
-        .replace(/```[\s\S]*?```/g, " ")
-        .replace(/^(import |export |#).*/gm, " ")
-        .replace(/<[^>]*>|\{[^}]*\}/g, " ")
-        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-        .replace(/[*_`>]/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
-      const summary =
-        (typeof description === "string" && description.trim()) ||
-        excerpt ||
-        title;
       return {
         slug,
         file,
         title: title.trim(),
         tag: tag.trim(),
         date,
-        description: Array.from(summary).slice(0, 160).join(""),
+        description: noteDescription(description, match[2], title.trim()),
       };
     })
     .sort((a, b) => b.date.localeCompare(a.date));
