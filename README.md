@@ -105,41 +105,82 @@ Visitors can browse six notes at a time or open **Tags** to find a topic. A numb
 
 The four buttons at the top let readers follow their device settings or choose Light, Dark or AMOLED. AMOLED uses a black background. The browser remembers the choice when it can.
 
-## Try Folio on your computer
+## Install and Setup Folio 
 
-1. Unzip the download and open the **folio** folder. You should see this guide and a folder called **notes**.
-2. Install [Node.js 24](https://nodejs.org/en/download) and [pnpm](https://pnpm.io/installation) if you do not already have them.
-3. Open a terminal in the **folio** folder. A terminal is the window where you type commands.
-4. Run these two lines, one at a time.
+1. install via `npx` or `pnpm`
+
+```sh
+npx giget@latest github:mskian/folio folio
+
+(or)
+
+pnpm dlx giget@latest gh:mskian/folio folio
+```
+- Open folio folder
+
+```sh
+cd folio
+```
+
+- Install dependencies
 
 ```sh
 pnpm install
+```
+- Test
+
+```sh
 pnpm dev
 ```
+- Add Notes: Open notes folder and create `mdx` notes
 
-Open the address shown in the terminal. Leave the window open while you write. Press **Ctrl+C** when you are done. Next time, just run `pnpm dev`.
+```sh
+cd notes
+```
+
+- Build a Production site
+
+```sh
+pnpm build
+```
+- Update Folio (core)
+
+```sh
+git pull
+pnpm install
+pnpm build
+```
 
 ## Write your first note
 
-Open the [notes folder](notes/). Make a copy of a sample note and name it **My First Ride.mdx**. Open it in a text editor, replace everything with the example below and save it.
+Open the [notes folder](notes/). Make a copy of a sample note and name it **cloudflared.mdx**. Open it in a text editor, replace everything with the example below and save it.
 
 ```mdx
+
 ---
-title: My first ride
-tag: Cycling
+title: Install Cloudflared
+tag: Linux
 date: 2026-12-21
 ---
 
-I left home before sunrise and rode to the lake.
+- Install Cloudflare Package
 
-## What I want to remember
+curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg | sudo tee /usr/share/keyrings/cloudflare-main.gpg >/dev/null
+ 1658  echo "deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main" | sudo tee /etc/apt/sources.list.d/cloudflared.list
+ 
+ - install cloudflared
+ 
+ sudo apt-get update && sudo apt-get install cloudflared
+ 
+ - Activate Tunnel
+ 
+ sudo cloudflared service install <Your Tunnel Token>
 
-We stopped for tea on the way back.
 ```
 
 Keep both lines of three dashes. Write one topic beside `tag`. Enter the year, month and day in that order. If the title contains a colon, put the whole title in double quotes.
 
-Your note now appears under **Cycling**. Its address ends in `/notes/my-first-ride`. You can change the title and keep the same link. Renaming the file changes the link.
+Your note now appears under **Linux**. Its address ends in `/notes/cloudflared`. You can change the title and keep the same link. Renaming the file changes the link.
 
 ## Write a search description
 
